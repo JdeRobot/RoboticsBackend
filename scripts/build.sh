@@ -14,6 +14,7 @@ Help()
    echo "Syntax: build.sh [options]"
    echo "Options:"
    echo "  -h                           Print this Help."
+   echo "  -c, --check                  Check if the local jderobot/robotics-backend image is up to date with Docker Hub."
    echo "  -f                           Force creation of the base image. If omitted, the base image is created only if it doesn't exist."
    echo "  -F                           Force creation of the base image without using docker cache."
    echo "  -a, --academy       <value>  Branch of RoboticsAcademy.               Default: humble-devel"
@@ -62,6 +63,11 @@ while [[ $# -gt 0 ]]; do
             echo
             Help
             exit 0
+            ;;
+        -c | --check)
+            SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+            python3 "$SCRIPT_DIR/check_image_update.py" --check-latest-tag "jderobot/robotics-backend:${IMAGE_TAG}"
+            exit $?
             ;;
         *)
             echo "Invalid Option: $1"

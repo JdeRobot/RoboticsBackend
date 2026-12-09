@@ -29,3 +29,13 @@ This github action is prepared to package every image created by the Dockerfiles
 ## Adding a new application to _Robotics Backend_ docker image.
 
 At the time this documentation is being written, RA and BT are the only robotics application used on Unibotics-webserver. Nonetheless, there's future plans to add new apps. The only requirements to do so is to add the necesarry dockerfiles to the _scripts_ directory and add the builiding of that new app into the Github Action.
+
+## Checking if the local Docker image is up to date
+
+You can check whether your local `jderobot/robotics-backend:latest` image matches the latest manifest on Docker Hub without pulling the full image:
+
+```bash
+python3 scripts/check_image_update.py --check-latest-tag
+# or via build.sh:
+./scripts/build.sh --check -t latest
+```
