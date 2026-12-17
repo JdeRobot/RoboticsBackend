@@ -71,11 +71,11 @@ echo "ROS_DISTRO:-------------------:$ROS_DISTRO"
 echo "IMAGE_TAG:--------------------:$IMAGE_TAG"
 echo
 
-if [[ $ROS_DISTRO == "humble" ]]; then
-    DOCKERFILE_BASE="Dockerfile.dependencies_humble"
-    DOCKERFILE="Dockerfile.humble"
+if [[ $ROS_DISTRO == "lyrical" ]]; then
+    DOCKERFILE_BASE="Dockerfile.dependencies_lyrical"
+    DOCKERFILE="Dockerfile.lyrical"
 else
-    echo "Error: Unknown ROS_DISTRO ($ROS_DISTRO). Please set it to 'humble'."
+    echo "Error: Unknown ROS_DISTRO ($ROS_DISTRO). Please set it to 'lyrical'."
     exit 1
 fi
 
