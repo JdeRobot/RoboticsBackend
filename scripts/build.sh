@@ -1,10 +1,10 @@
 #!/bin/bash
 
 # Default branch if not specified
-ROBOTICS_ACADEMY="humble-devel"
-ROBOTICS_INFRASTRUCTURE="humble-devel"
-RAM="humble-devel"
-ROS_DISTRO="humble"
+ROBOTICS_ACADEMY="lyrical-devel"
+ROBOTICS_INFRASTRUCTURE="lyrical-devel"
+RAM="lyrical-devel"
+ROS_DISTRO="lyrical"
 IMAGE_TAG="test"
 FORCE_BUILD=false
 FORCE_BUILD_NO_CACHE=false
@@ -16,10 +16,10 @@ Help()
    echo "  -h                           Print this Help."
    echo "  -f                           Force creation of the base image. If omitted, the base image is created only if it doesn't exist."
    echo "  -F                           Force creation of the base image without using docker cache."
-   echo "  -a, --academy       <value>  Branch of RoboticsAcademy.               Default: humble-devel"
-   echo "  -i, --infra         <value>  Branch of RoboticsInfrastructure.        Default: humble-devel"
-   echo "  -m, --ram           <value>  Branch of RoboticsApplicationManager.    Default: humble-devel"
-   echo "  -r, --ros           <value>  ROS Distro (humble).                     Default: humble"
+   echo "  -a, --academy       <value>  Branch of RoboticsAcademy.               Default: lyrical-devel"
+   echo "  -i, --infra         <value>  Branch of RoboticsInfrastructure.        Default: lyrical-devel"
+   echo "  -m, --ram           <value>  Branch of RoboticsApplicationManager.    Default: lyrical-devel"
+   echo "  -r, --ros           <value>  ROS Distro (lyrical).                    Default: lyrical"
    echo "  -t, --tag           <value>  Tag name of the image.                   Default: test"
    echo
    echo "Example:"
@@ -71,18 +71,17 @@ while [[ $# -gt 0 ]]; do
    esac
 done
 
-echo "ROBOTICS_ACADEMY:-------------:$ROBOTICS_ACADEMY"
 echo "ROBOTICS_INFRASTRUCTURE:------:$ROBOTICS_INFRASTRUCTURE"
 echo "RAM:--------------------------:$RAM"
 echo "ROS_DISTRO:-------------------:$ROS_DISTRO"
 echo "IMAGE_TAG:--------------------:$IMAGE_TAG"
 echo
 
-if [[ $ROS_DISTRO == "humble" ]]; then
-    DOCKERFILE_BASE="Dockerfile.dependencies_humble"
-    DOCKERFILE="Dockerfile.humble"
+if [[ $ROS_DISTRO == "lyrical" ]]; then
+    DOCKERFILE_BASE="Dockerfile.dependencies_lyrical"
+    DOCKERFILE="Dockerfile.lyrical"
 else
-    echo "Error: Unknown ROS_DISTRO ($ROS_DISTRO). Please set it to 'humble'."
+    echo "Error: Unknown ROS_DISTRO ($ROS_DISTRO). Please set it to 'lyrical'."
     exit 1
 fi
 
@@ -92,11 +91,12 @@ else
   NO_CACHE=""
 fi
 
+
 if $FORCE_BUILD_NO_CACHE || $FORCE_BUILD || [[ "$(docker images -q jderobot/robotics-applications:dependencies-$ROS_DISTRO 2> /dev/null)" == "" ]]; then
   echo "===================== BUILDING $ROS_DISTRO BASE IMAGE ====================="
   echo "Building base using $DOCKERFILE_BASE for ROS $ROS_DISTRO"
   docker build $NO_CACHE -f $DOCKERFILE_BASE \
-    --build-arg TARGETARCH=$(uname -m | sed 's/x86_64/amd64/;s/arm64/arm64/') \
+    --build-arg TARGETARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') \
     -t jderobot/robotics-applications:dependencies-$ROS_DISTRO .
 fi
 
@@ -107,8 +107,8 @@ else
     exit
 fi
 
-echo "===================== BUILDING $ROS_DISTRO Robotics Backend ====================="
-echo "Building Robotics Backend using $DOCKERFILE for ROS $ROS_DISTRO"
+echo "===================== BUILDING $ROS_DISTRO RoboticsBackend ====================="
+echo "Building RoboticsBackend using $DOCKERFILE for ROS $ROS_DISTRO"
 
 docker build --no-cache -f $DOCKERFILE \
   --build-arg ROBOTICS_ACADEMY=$ROBOTICS_ACADEMY \
@@ -117,4 +117,3 @@ docker build --no-cache -f $DOCKERFILE \
   --build-arg ROS_DISTRO=$ROS_DISTRO \
   --build-arg IMAGE_TAG=$IMAGE_TAG \
   -t jderobot/robotics-backend:$IMAGE_TAG .
-  

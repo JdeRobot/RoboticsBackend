@@ -9,24 +9,25 @@ ARG INFRA_OWNER=JdeRobot
 # Only .git history is stripped to recover extra space.
 RUN mkdir -p /opt/jderobot /home/ws/src && \
   git clone --depth 1 https://github.com/${INFRA_OWNER}/RoboticsInfrastructure.git -b $ROBOTICS_INFRASTRUCTURE /opt/jderobot && \
-    mv /opt/jderobot/CustomRobots /opt/jderobot/jderobot_drones /opt/jderobot/jderobot_drones_cpp /opt/jderobot/Industrial /opt/jderobot/common_interfaces_cpp /home/ws/src/ && \
-    mv /opt/jderobot/resources /resources && \
-    mv -t / /opt/jderobot/scripts/.env /opt/jderobot/scripts/entrypoint.sh /opt/jderobot/scripts/ram_entrypoint.py /opt/jderobot/scripts/test/check_device.py /opt/jderobot/scripts/set_dri_name.sh /opt/jderobot/scripts/check_ram_version.sh && \
-    mv -f /opt/jderobot/scripts/rc.xml /etc/xdg/openbox/LXDE/rc.xml && \
-    mv -f /opt/jderobot/LSP/servers.yml /lsp/servers.yml && \
-    mv -f /opt/jderobot/scripts/proxy/* /etc/traefik && \
-    chmod +x /entrypoint.sh /set_dri_name.sh && \
-    rm -rf /opt/jderobot/.git \
-    /opt/jderobot/.github \
-    /opt/jderobot/database \
-    /opt/jderobot/deprecated_assets \
-    /opt/jderobot/Docs \
-    /opt/jderobot/LSP \
-    /opt/jderobot/scripts \
-    /opt/jderobot/test \
-    /opt/jderobot/Universes \
-    /opt/jderobot/utils \
-    && rm -f /opt/jderobot/Scenes/*.glb
+  mv /opt/jderobot/CustomRobots /opt/jderobot/jderobot_drones /opt/jderobot/jderobot_drones_cpp /opt/jderobot/jderobot_humanoids /opt/jderobot/Industrial /opt/jderobot/common_interfaces_cpp /home/ws/src/ && \
+  mv /opt/jderobot/resources /resources && \
+  mv -t / /opt/jderobot/scripts/.env /opt/jderobot/scripts/entrypoint.sh /opt/jderobot/scripts/ram_entrypoint.py /opt/jderobot/scripts/test/check_device.py /opt/jderobot/scripts/set_dri_name.sh /opt/jderobot/scripts/check_ram_version.sh && \
+  mv -f /opt/jderobot/scripts/rc.xml /etc/xdg/openbox/LXDE/rc.xml && \
+  mv -f /opt/jderobot/LSP/servers.yml /lsp/servers.yml && \
+  mv -f /opt/jderobot/LSP/generate_clangd_config.sh /lsp/generate_clangd_config.sh && \
+  mv -f /opt/jderobot/scripts/proxy/* /etc/traefik && \
+  chmod +x /entrypoint.sh /set_dri_name.sh && \
+  rm -rf /opt/jderobot/.git \
+  /opt/jderobot/.github \
+  /opt/jderobot/database \
+  /opt/jderobot/deprecated_assets \
+  /opt/jderobot/Docs \
+  /opt/jderobot/LSP \
+  /opt/jderobot/scripts \
+  /opt/jderobot/test \
+  /opt/jderobot/Universes \
+  /opt/jderobot/utils \
+  && rm -f /opt/jderobot/Scenes/*.glb
 
 ARG IMAGE_TAG
 ENV IMAGE_TAG=${IMAGE_TAG}
@@ -36,7 +37,11 @@ COPY ./RoboticsApplicationManager /RoboticsApplicationManager
 
 # Compiling and sourcing the workspace
 WORKDIR /home/ws
-RUN /bin/bash -c "source /opt/ros/lyrical/setup.bash; colcon build --symlink-install --continue-on-error; exit 0"
+RUN /bin/bash -c "source /opt/ros/lyrical/setup.bash; source /opt/opencv5/setup.bash; colcon build --symlink-install --continue-on-error; rm -rf log; find build -name '*.o' -delete; exit 0"
+RUN echo "source /home/ws/install/setup.bash" >> ~/.bashrc
+
+# Configure clangd with the headers of ROS, OpenCV and the workspaces
+RUN bash /lsp/generate_clangd_config.sh
 
 # Manager websocket
 EXPOSE 7163
@@ -45,4 +50,4 @@ WORKDIR /
 
 # Setting environment in both interactive or non-interactive shells
 ENV BASH_ENV=/.env
-ENTRYPOINT ["./entrypoint.sh", "-nsf"]
+ENTRYPOINT ["./entrypoint.sh", "--no-server"]
