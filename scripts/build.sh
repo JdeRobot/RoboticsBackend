@@ -107,8 +107,8 @@ else
     exit
 fi
 
-echo "===================== BUILDING $ROS_DISTRO RoboticsBackend ====================="
-echo "Building RoboticsBackend using $DOCKERFILE for ROS $ROS_DISTRO"
+echo "===================== BUILDING $ROS_DISTRO RoboticsRuntime ====================="
+echo "Building RoboticsRuntime using $DOCKERFILE for ROS $ROS_DISTRO"
 
 docker build --no-cache -f $DOCKERFILE \
   --build-arg ROBOTICS_ACADEMY=$ROBOTICS_ACADEMY \
@@ -116,4 +116,4 @@ docker build --no-cache -f $DOCKERFILE \
   --build-arg RAM=$RAM \
   --build-arg ROS_DISTRO=$ROS_DISTRO \
   --build-arg IMAGE_TAG=$IMAGE_TAG \
-  -t jderobot/robotics-backend:$IMAGE_TAG .
+  -t jderobot/robotics-runtime:$IMAGE_TAG .
